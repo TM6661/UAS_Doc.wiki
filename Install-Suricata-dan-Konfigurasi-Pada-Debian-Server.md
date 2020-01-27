@@ -51,4 +51,26 @@ Simpan dan tutup berkas setelah Anda selesai.
 
 Catatan: HOME_NET adalah alamat IP atau blok jaringan jaringan yang ingin Anda Pertahankan dan 45.77.246.82 adalah alamat IP Suricata server. Suricata akan waspada pada serangan ke HOME_NET.
 
-     Selanjutnya, buat file Test. Rules di dalam direktori /etc/suricata/rules
+Selanjutnya, buat file Test. Rules di dalam direktori /etc/suricata/rules
+
+     nano /etc/suricata/rules/test.rules
+
+Tambahkan aturan berikut:
+
+     alert icmp any any -> $HOME_NET any (msg:"ICMP connection attempt"; sid:1000002; rev:1;)
+
+     alert tcp any any -> $HOME_NET 23 (msg:"TELNET connection attempt"; sid:1000003; rev:1;)
+
+Aturan di atas akan menghasilkan peringatan dalam file /var/log/suricata/fast.log ketika seseorang mencoba ping atau Telnet ke server.
+
+Selanjutnya, Anda juga akan perlu menentukan path file aturan ini di suricata.yaml:
+
+     nano /etc/suricata/suricata.yaml
+
+Di bawah bagian Rule-Files, tambahkan baris berikut:
+
+     - test.rules
+
+Untuk menjalankan Suricata dalam mode hidup dengan menggunakan perintah berikut:
+
+     /usr/bin/suricata -D -c /etc/suricata/suricata.yaml -i ens3
